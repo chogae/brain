@@ -330,6 +330,35 @@
         window.서브 = null;
         window.자동플래그 = 0;
 
+        window.요청중 = false;
+
+        객체생성(document.body, "로딩오버레이", "화면꽉", "숨기기");
+        로딩오버레이.style.backgroundColor = "rgba(0,0,0,0.4)";
+        로딩오버레이.style.zIndex = "999999";
+
+
+        async function 서버요청(body) {
+
+            if (요청중) return { 성공: false };
+
+            요청중 = true;
+            로딩오버레이.style.display = "flex";
+
+            try {
+                const 응답 = await fetch("/brain", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(body)
+                });
+
+                return await 응답.json();
+
+            } finally {
+                요청중 = false;
+                로딩오버레이.style.display = "none";
+            }
+        }
+
         객체생성(document.body, `상단바컨테이너`, `여백`, `밑줄`, `가로꽉`);
         객체생성(상단바컨테이너, `상단바컨테이너_1`, `사백`, ``, ``);
         객체생성(상단바컨테이너_1, `상단바컨테이너_1_1`, `양쪽`, ``, ``);
@@ -342,8 +371,24 @@
         시간표.innerHTML = `시간표`;
         객체생성(상단바컨테이너_1_1_2, `일정`, `버튼`, ``, `여백`);
         일정.innerHTML = `일정`;
+        객체생성(상단바컨테이너_1_1_2, `로그아웃`, `버튼`, ``, `여백`);
+        로그아웃.innerHTML = `로그아웃`;
         객체생성(상단바컨테이너_1_1_2, `탈퇴`, `버튼`, ``, `여백`);
         탈퇴.innerHTML = `탈퇴`;
+
+        //로그아웃함수
+        로그아웃.onclick = async (e) => {
+            e.stopPropagation();
+            if (!유저) {
+                알림("로그인 후 이용하세요");
+                return;
+            }
+
+            localStorage.removeItem("brain_id");
+            localStorage.removeItem("brain_pw");
+
+            location.reload();
+        };
 
         //탈퇴함수
         탈퇴.onclick = async (e) => {
@@ -356,16 +401,21 @@
             const 확인 = await 팝업사용("정말 탈퇴하시겠습니까?");
             if (!확인) return;
 
-            const 응답 = await fetch("/brain", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    종류: "탈퇴",
-                    유저id: 유저.id
-                })
-            });
+            // const 응답 = await fetch("/brain", {
+            //     method: "POST",
+            //     headers: { "Content-Type": "application/json" },
+            //     body: JSON.stringify({
+            //         종류: "탈퇴",
+            //         유저id: 유저.id
+            //     })
+            // });
 
-            const 결과 = await 응답.json();
+            // const 결과 = await 응답.json();
+
+            const 결과 = await 서버요청({
+                종류: "탈퇴",
+                유저id: 유저.id
+            });
 
             if (결과.성공) {
                 localStorage.removeItem("brain_id");
@@ -406,7 +456,7 @@
 
         //팝업객체생성
         객체생성(document.body, "팝업컨테이너", `테두리`, "세로", "화면중앙", `여백`, "숨기기");
-        팝업컨테이너.style.zIndex = "99999999";
+        팝업컨테이너.style.zIndex = "999";
         객체생성(팝업컨테이너, "팝업내용", "왼쪽", `여백`, "가로꽉");
         팝업내용.innerHTML = `팝업내용`;
         객체생성(팝업컨테이너, "팝업확인취소컨테이너", "양쪽", "");
@@ -485,17 +535,24 @@
             const 아이디 = 로그인컨테이너_1.value;
             const 비밀번호 = 로그인컨테이너_2.value;
 
-            const 응답 = await fetch("/brain", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    종류: "회원가입",
-                    아이디,
-                    비밀번호
-                })
+            // const 응답 = await fetch("/brain", {
+            //     method: "POST",
+            //     headers: { "Content-Type": "application/json" },
+            //     body: JSON.stringify({
+            //         종류: "회원가입",
+            //         아이디,
+            //         비밀번호
+            //     })
+            // });
+
+            // const 결과 = await 응답.json();
+
+            const 결과 = await 서버요청({
+                종류: "회원가입",
+                아이디,
+                비밀번호
             });
 
-            const 결과 = await 응답.json();
 
             if (결과.성공) {
                 알림("회원가입 성공");
@@ -511,17 +568,23 @@
             const 아이디 = 로그인컨테이너_1.value;
             const 비밀번호 = 로그인컨테이너_2.value;
 
-            const 응답 = await fetch("/brain", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    종류: "로그인",
-                    아이디,
-                    비밀번호
-                })
-            });
+            // const 응답 = await fetch("/brain", {
+            //     method: "POST",
+            //     headers: { "Content-Type": "application/json" },
+            //     body: JSON.stringify({
+            //         종류: "로그인",
+            //         아이디,
+            //         비밀번호
+            //     })
+            // });
 
-            const 결과 = await 응답.json();
+            // const 결과 = await 응답.json();
+
+            const 결과 = await 서버요청({
+                종류: "로그인",
+                아이디,
+                비밀번호
+            });
 
             if (결과.성공) {
                 window.유저 = 결과.유저;
@@ -557,17 +620,23 @@
                     window[`프리셋_${+a}`].onclick = async function (e) {
                         e.stopPropagation();
 
-                        const 응답 = await fetch("/brain", {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({
-                                종류: "프리셋변경",
-                                유저id: 유저.id,
-                                프리셋: +a,
-                            })
-                        });
+                        // const 응답 = await fetch("/brain", {
+                        //     method: "POST",
+                        //     headers: { "Content-Type": "application/json" },
+                        //     body: JSON.stringify({
+                        //         종류: "프리셋변경",
+                        //         유저id: 유저.id,
+                        //         프리셋: +a,
+                        //     })
+                        // });
 
-                        const 결과 = await 응답.json();
+                        // const 결과 = await 응답.json();
+
+                        const 결과 = await 서버요청({
+                            종류: "프리셋변경",
+                            유저id: 유저.id,
+                            프리셋: +a,
+                        });
 
                         if (결과.성공) {
                             유저 = 결과.유저;
@@ -693,19 +762,27 @@
                                 const 확인 = await 팝업사용("삭제하시겠습니까?");
                                 if (!확인) return;
 
-                                const 응답 = await fetch("/brain", {
-                                    method: "POST",
-                                    headers: { "Content-Type": "application/json" },
-                                    body: JSON.stringify({
-                                        종류: "시간표삭제",
-                                        유저id: 유저.id,
-                                        시간: a,
-                                        요일: 요일.key,
-                                        index: i
-                                    })
-                                });
+                                // const 응답 = await fetch("/brain", {
+                                //     method: "POST",
+                                //     headers: { "Content-Type": "application/json" },
+                                //     body: JSON.stringify({
+                                //         종류: "시간표삭제",
+                                //         유저id: 유저.id,
+                                //         시간: a,
+                                //         요일: 요일.key,
+                                //         index: i
+                                //     })
+                                // });
 
-                                const 결과 = await 응답.json();
+                                // const 결과 = await 응답.json();
+
+                                const 결과 = await 서버요청({
+                                    종류: "시간표삭제",
+                                    유저id: 유저.id,
+                                    시간: a,
+                                    요일: 요일.key,
+                                    index: i
+                                });
 
                                 if (결과.성공) {
                                     유저 = 결과.유저;
@@ -737,19 +814,27 @@
 
                                 const 값 = 입력칸.value.trim();
 
-                                const 응답 = await fetch("/brain", {
-                                    method: "POST",
-                                    headers: { "Content-Type": "application/json" },
-                                    body: JSON.stringify({
-                                        종류: "시간표추가",
-                                        유저id: 유저.id,
-                                        시간: a,
-                                        요일: 요일.key,
-                                        값: 값
-                                    })
-                                });
+                                // const 응답 = await fetch("/brain", {
+                                //     method: "POST",
+                                //     headers: { "Content-Type": "application/json" },
+                                //     body: JSON.stringify({
+                                //         종류: "시간표추가",
+                                //         유저id: 유저.id,
+                                //         시간: a,
+                                //         요일: 요일.key,
+                                //         값: 값
+                                //     })
+                                // });
 
-                                const 결과 = await 응답.json();
+                                // const 결과 = await 응답.json();
+
+                                const 결과 = await 서버요청({
+                                    종류: "시간표추가",
+                                    유저id: 유저.id,
+                                    시간: a,
+                                    요일: 요일.key,
+                                    값: 값
+                                });
 
                                 if (결과.성공) {
                                     입력칸.value = "";
@@ -768,18 +853,25 @@
 
                     window[`${a}_증감_상`].onclick = async () => {
 
-                        const 응답 = await fetch("/brain", {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({
-                                종류: "시간행추가",
-                                유저id: 유저.id,
-                                기준시간: a,
-                                방향: "상"
-                            })
-                        });
+                        // const 응답 = await fetch("/brain", {
+                        //     method: "POST",
+                        //     headers: { "Content-Type": "application/json" },
+                        //     body: JSON.stringify({
+                        //         종류: "시간행추가",
+                        //         유저id: 유저.id,
+                        //         기준시간: a,
+                        //         방향: "상"
+                        //     })
+                        // });
 
-                        const 결과 = await 응답.json();
+                        // const 결과 = await 응답.json();
+
+                        const 결과 = await 서버요청({
+                            종류: "시간행추가",
+                            유저id: 유저.id,
+                            기준시간: a,
+                            방향: "상"
+                        });
 
                         if (결과.성공) {
                             유저 = 결과.유저;
@@ -808,17 +900,23 @@
                         const 확인 = await 팝업사용("이 행을 삭제하시겠습니까?");
                         if (!확인) return;
 
-                        const 응답 = await fetch("/brain", {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({
-                                종류: "시간행삭제",
-                                유저id: 유저.id,
-                                시간: a
-                            })
-                        });
+                        // const 응답 = await fetch("/brain", {
+                        //     method: "POST",
+                        //     headers: { "Content-Type": "application/json" },
+                        //     body: JSON.stringify({
+                        //         종류: "시간행삭제",
+                        //         유저id: 유저.id,
+                        //         시간: a
+                        //     })
+                        // });
 
-                        const 결과 = await 응답.json();
+                        // const 결과 = await 응답.json();
+
+                        const 결과 = await 서버요청({
+                            종류: "시간행삭제",
+                            유저id: 유저.id,
+                            시간: a
+                        });
 
                         if (결과.성공) {
                             유저 = 결과.유저;
@@ -834,18 +932,25 @@
 
                     window[`${a}_증감_하`].onclick = async () => {
 
-                        const 응답 = await fetch("/brain", {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({
-                                종류: "시간행추가",
-                                유저id: 유저.id,
-                                기준시간: a,
-                                방향: "하"
-                            })
-                        });
+                        // const 응답 = await fetch("/brain", {
+                        //     method: "POST",
+                        //     headers: { "Content-Type": "application/json" },
+                        //     body: JSON.stringify({
+                        //         종류: "시간행추가",
+                        //         유저id: 유저.id,
+                        //         기준시간: a,
+                        //         방향: "하"
+                        //     })
+                        // });
 
-                        const 결과 = await 응답.json();
+                        // const 결과 = await 응답.json();
+
+                        const 결과 = await 서버요청({
+                            종류: "시간행추가",
+                            유저id: 유저.id,
+                            기준시간: a,
+                            방향: "하"
+                        });
 
                         if (결과.성공) {
                             유저 = 결과.유저;
@@ -1168,17 +1273,23 @@
 
             if (!저장아이디 || !저장비번) return;
 
-            const 응답 = await fetch("/brain", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    종류: "로그인",
-                    아이디: 저장아이디,
-                    비밀번호: 저장비번
-                })
-            });
+            // const 응답 = await fetch("/brain", {
+            //     method: "POST",
+            //     headers: { "Content-Type": "application/json" },
+            //     body: JSON.stringify({
+            //         종류: "로그인",
+            //         아이디: 저장아이디,
+            //         비밀번호: 저장비번
+            //     })
+            // });
 
-            const 결과 = await 응답.json();
+            // const 결과 = await 응답.json();
+
+            const 결과 = await 서버요청({
+                종류: "로그인",
+                아이디: 저장아이디,
+                비밀번호: 저장비번
+            });
 
             if (결과.성공) {
                 window.유저 = 결과.유저;
@@ -1201,8 +1312,22 @@
 
         //화살표 ➡
         //곱하기 ×
-        //공백 　
+        //공백
 
+        /*
+                
+        Ctrl + Shift + P
+        Developer: Inspect Editor Tokens and Scopes
+        
+        git add . && git commit -m "배포" && git push origin main
+        
+        nodemon server.js
+        
+        npm run d
+        
+        dev = development(개발)
+        
+        */
 
 
 
