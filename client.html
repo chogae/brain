@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=0.9">
+    <title>BRAIN</title>
+
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #1F1F1F;
+            margin: 0;
+            padding: 0;
+            color: #D4D4D4;
+            /* color: #BFBFBF; */
+            font-size: 14px;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            /* height: 1200px; */
+            overflow: hidden;
+            text-align: center;
+
+        }
+
+        html {
+            overflow: hidden;
+            overflow-y: scroll;
+            height: 100%;
+
+        }
+
+        .버튼 {
+            cursor: pointer;
+
+        }
+
+        .버튼:hover {
+            background-color: #3B3B40;
+
+        }
+    </style>
+</head>
+
+<body>
+    <script>
+        const 오늘 = () => {
+            const d = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Seoul" }));
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, "0");
+            const day = String(d.getDate()).padStart(2, "0");
+            return `${y}-${m}-${day}`;
+        };
+
+        const 어제 = () => {
+            const d = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Seoul" }));
+            d.setDate(d.getDate() - 1);
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, "0");
+            const day = String(d.getDate()).padStart(2, "0");
+            return `${y}-${m}-${day}`;
+        };
+
+        const 색상맵 = {
+            연검: "#3A3A3A",   // 밝은 회색 느낌의 연한 검정
+            중검: "#1F1F1F",   // 선생님이 쓰는 기본 배경색
+            진검: "#0F0F0F",   // 더 깊고 어두운 검정
+
+            연흰: "#FFFFFF",
+            중흰: "#D4D4D4",  // 요청 반영
+            진흰: "#BFBFBF",
+            // 빨강 (Red)
+            연빨: "#FFB3B3",
+            중빨: "#FF6B6B",
+            진빨: "#C53030",
+            // 주황 (Orange)
+            연주: "#FFD1A6",
+            중주: "#FF8F3F",
+            진주: "#C45A14",
+            // 노랑 (Yellow)
+            연노: "#FFF5A5",
+            중노: "#FFD700",
+            진노: "#D4B000",
+            // 초록 (Green)
+            연초: "#B5E8B0",
+            중초: "#4EC9B0",
+            진초: "#2F8F7A",
+            // 파랑 (Blue)
+            연파: "#9CDCFE",  // (요청 기반)
+            중파: "#4FC1FF",  // (요청 기반)
+            진파: "#569CD6",  // (요청 기반)
+            // 남색 (Navy)
+            연남: "#A6B4FF",
+            중남: "#6673D1",
+            진남: "#3A3F87",
+            // 보라 (Purple)
+            연보: "#D6AFFF",
+            중보: "#C586C0",
+            진보: "#8A3FA0",
+
+            // 금 (Gold)
+            연금: "#FFEAB3",
+            중금: "#FFD700",
+            진금: "#B8860B",
+
+            // 은 (Silver)
+            연은: "#EDEDED",
+            중은: "#C0C0C0",
+            진은: "#8A8A8A",
+
+            // 동 (Bronze)
+            연동: "#EAC7A6",
+            중동: "#CD7F32",
+            진동: "#8B5A2B",
+
+        };
+
+        //속성모음
+        const 스타일맵 = {
+            양쪽: {
+                justifyContent: "space-between",
+                width: "100%"
+            },
+            왼쪽: {
+                justifyContent: "flex-start",
+                width: "100%",
+                textAlign: "left",
+
+            },
+            오른쪽: {
+                justifyContent: "flex-end",
+                width: "100%",
+                textAlign: "right",
+            },
+            세로: {
+                flexDirection: "column"
+            },
+            가로꽉: {
+                width: "100%",
+            },
+            플렉스일: {
+                flex: `1`,
+            },
+            사백: {
+                width: "400px"
+            },
+            삼육공: {
+                width: "360px"
+            },
+            고정: {
+                position: "fixed"
+            },
+            부모꽉: {
+                position: "absolute",
+                top: "0",
+                left: "0",
+                width: "100%",
+                height: "100%",
+            },
+            화면꽉: {
+                position: "fixed",
+                top: "0",
+                left: "0",
+                width: "100vw",
+                height: "100vh",
+            },
+            화면중앙: {
+                position: "fixed",
+                top: "50%",
+                left: "50%",
+                transform: "translate(-50%, -50%)",
+                width: "330px",
+            },
+            테두리: {
+                border: "1px solid #D4D4D4",
+                borderRadius: "8px"
+            },
+            테두리오른쪽: {
+                borderRight: "1px solid #D4D4D4",
+                borderRadius: "0"
+            },
+            밑줄: {
+                borderBottom: "1px solid #D4D4D4",
+                borderRadius: "0px"
+            },
+            외부: {
+                margin: "5px 5px",
+            },
+            내부: {
+                padding: "5px 5px",
+            },
+            여백: {
+                margin: "5px 5px",
+                padding: "5px 5px",
+            },
+            작게: {
+                fontSize: "12px",
+            },
+            아주작게: {
+                fontSize: "7px",
+            },
+            크게: {
+                fontSize: "16px",
+            },
+            숨기기: {
+                display: "none"
+            },
+            보이기: {
+                display: "flex"
+            },
+            버튼: {
+                addClass: "버튼"
+            },
+            황금박스: {
+                addClass: "황금박스"
+            },
+            네온박스: {
+                addClass: "네온박스"
+            },
+            연하게: {
+                fontWeight: "lighter",
+            },
+            진하게: {
+                fontWeight: "bold"
+            },
+            선택: {
+                border: `1px solid ${색상맵[`중파`]}`,
+                borderRadius: "8px"
+            },
+            작은칸: {
+                width: "60px"
+            },
+            중간칸: {
+                width: "90px"
+            },
+
+        };
+
+        //document.body
+        //객체생성함수
+        function 객체생성(추가, 이름, ...옵션들) {
+            const 대상 = document.createElement("div");
+            대상.id = 이름;
+
+            대상.style.display = "flex";
+            대상.style.justifyContent = "center";
+            대상.style.alignItems = "center";
+            대상.style.boxSizing = "border-box";
+            대상.style.borderRadius = "8px";
+            대상.style.backgroundColor = "#1F1F1F";   // 기본 배경 유지
+
+            // 대상.addEventListener("pointerdown", e => e.stopPropagation());
+            // 대상.addEventListener("click", e => e.stopPropagation());
+
+            for (const 옵션 of 옵션들) {
+                const 스타일세트 = 스타일맵[옵션];
+                if (!스타일세트) continue;
+
+                // addClass 처리
+                if (스타일세트.addClass) {
+                    대상.classList.add(스타일세트.addClass);
+
+                    // ⭐ 버튼일 때는 inline 배경 제거 → hover 정상작동
+                    if (옵션 === "버튼") {
+                        대상.style.backgroundColor = "";
+                    }
+                }
+
+                // addClass 제외하고 스타일 적용
+                for (const key in 스타일세트) {
+                    if (key === "addClass") continue;
+                    대상.style[key] = 스타일세트[key];
+                }
+            }
+
+            추가.append(대상);
+            window[이름] = 대상;
+            return 대상;
+
+        }
+
+        //인풋객체생성함수
+        function 인풋객체생성(추가, 이름, ...옵션들) {
+            const 대상 = document.createElement("input");
+            대상.id = 이름;
+
+            대상.style.display = "flex";
+            대상.style.justifyContent = "center";
+            대상.style.alignItems = "center";
+            대상.style.boxSizing = "border-box";
+            대상.style.borderRadius = "8px";
+            // 대상.style.backgroundColor = "#1F1F1F";   // 기본 배경 유지
+
+            대상.autocomplete = "off";
+            대상.style.textAlign = "center";
+
+            for (const 옵션 of 옵션들) {
+                const 스타일세트 = 스타일맵[옵션];
+                if (!스타일세트) continue;
+
+                // addClass 처리
+                if (스타일세트.addClass) {
+                    대상.classList.add(스타일세트.addClass);
+
+                    // ⭐ 버튼일 때는 inline 배경 제거 → hover 정상작동
+                    if (옵션 === "버튼") {
+                        대상.style.backgroundColor = "";
+                    }
+                }
+
+                // addClass 제외하고 스타일 적용
+                for (const key in 스타일세트) {
+                    if (key === "addClass") continue;
+                    대상.style[key] = 스타일세트[key];
+                }
+            }
+
+            추가.append(대상);
+            return 대상;
+        }
+
+        //변수선언
+        window.알림창타이머 = null;
+        window.네온타이머 = null;
+        window.황금타이머 = null;
+        window.유저 = null;
+        window.서브 = null;
+        window.자동플래그 = 0;
+
+        객체생성(document.body, `상단바컨테이너`, `여백`, `밑줄`, `가로꽉`);
+        객체생성(상단바컨테이너, `상단바컨테이너_1`, `사백`, ``, ``);
+        객체생성(상단바컨테이너_1, `상단바컨테이너_1_1`, `양쪽`, ``, ``);
+        객체생성(상단바컨테이너_1_1, `상단바컨테이너_1_1_1`, `여백`, ``, ``);
+        상단바컨테이너_1_1_1.innerHTML = `BRAIN`;
+        객체생성(상단바컨테이너_1_1, `상단바컨테이너_1_1_2`, ``, ``, ``);
+        객체생성(상단바컨테이너_1_1_2, `회원관리`, `버튼`, ``, `여백`);
+        회원관리.innerHTML = `회원관리`;
+        객체생성(상단바컨테이너_1_1_2, `시간표`, `버튼`, ``, `여백`);
+        시간표.innerHTML = `시간표`;
+        객체생성(상단바컨테이너_1_1_2, `일정`, `버튼`, ``, `여백`);
+        일정.innerHTML = `일정`;
+        객체생성(상단바컨테이너_1_1_2, `탈퇴`, `버튼`, ``, `여백`);
+        탈퇴.innerHTML = `탈퇴`;
+
+        //탈퇴함수
+        탈퇴.onclick = async (e) => {
+            e.stopPropagation();
+            if (!유저) {
+                알림("로그인 후 이용하세요");
+                return;
+            }
+
+            const 확인 = await 팝업사용("정말 탈퇴하시겠습니까?");
+            if (!확인) return;
+
+            const 응답 = await fetch("/brain", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    종류: "탈퇴",
+                    유저id: 유저.id
+                })
+            });
+
+            const 결과 = await 응답.json();
+
+            if (결과.성공) {
+                localStorage.removeItem("brain_id");
+                localStorage.removeItem("brain_pw");
+
+                location.reload();
+            } else {
+                알림(결과.메시지);
+            }
+        };
+
+
+
+        객체생성(document.body, "알림창", `여백`, "", "");
+        알림창.style.color = 색상맵["중노"];
+
+        //알림함수
+        function 알림(메시지) {
+            // 이전 타이머 제거
+            if (알림창타이머) {
+                clearTimeout(알림창타이머);
+                알림창타이머 = null;
+            }
+
+            // 메시지 표시
+            알림창.innerHTML = 메시지;
+            알림창.style.color = 색상맵["중노"];
+
+            // 3초 후 공백으로 변경
+            알림창타이머 = setTimeout(() => {
+                알림창.innerHTML = "　";
+                알림창타이머 = null;
+            }, 3000);
+        }
+
+        알림(`회원가입 후 로그인해주세요`);
+
+
+        //팝업객체생성
+        객체생성(document.body, "팝업컨테이너", `테두리`, "세로", "화면중앙", `여백`, "숨기기");
+        팝업컨테이너.style.zIndex = "99999999";
+        객체생성(팝업컨테이너, "팝업내용", "왼쪽", `여백`, "가로꽉");
+        팝업내용.innerHTML = `팝업내용`;
+        객체생성(팝업컨테이너, "팝업확인취소컨테이너", "양쪽", "");
+        객체생성(팝업확인취소컨테이너, "팝업확인취소컨테이너왼쪽", "", "");
+        객체생성(팝업확인취소컨테이너, "팝업확인취소컨테이너오른쪽", "", "");
+        객체생성(팝업확인취소컨테이너오른쪽, "팝업취소", "버튼", `테두리`, `여백`);
+        팝업취소.innerHTML = `취소`;
+        객체생성(팝업확인취소컨테이너오른쪽, "팝업확인", "버튼", `테두리`, `여백`);
+        팝업확인.innerHTML = `확인`;
+        //팝업사용함수
+        function 팝업사용(메시지) {
+            try {
+                return new Promise(resolve => {
+                    팝업내용.innerHTML = 메시지;
+                    팝업컨테이너.style.display = "flex";
+
+                    // 이전 이벤트 제거
+                    팝업취소.onclick = null;
+                    팝업확인.onclick = null;
+
+                    // 취소 버튼 → false
+                    팝업취소.onclick = () => {
+                        팝업컨테이너.style.display = "none";
+                        resolve(false);
+                    };
+
+                    // 확인 버튼 → true
+                    팝업확인.onclick = () => {
+                        팝업컨테이너.style.display = "none";
+                        resolve(true);
+                    };
+                });
+
+            } catch (error) {
+                console.log(error);
+            } finally {
+
+            }
+        }
+
+
+
+
+
+        객체생성(document.body, `로그인컨테이너`, `사백`, `테두리`, `여백`, `세로`);
+
+        인풋객체생성(로그인컨테이너, "로그인컨테이너_1", "", "", `여백`);
+        로그인컨테이너_1.type = "text";
+        로그인컨테이너_1.placeholder = "아이디 입력";
+
+        인풋객체생성(로그인컨테이너, "로그인컨테이너_2", "", "", `여백`);
+        로그인컨테이너_2.type = "password";
+        로그인컨테이너_2.placeholder = "비번 입력";
+
+        로그인컨테이너_2.addEventListener("keydown", async (e) => {
+            // 엔터키
+            if (e.key === "Enter") {
+                로그인컨테이너_4.click();
+            }
+
+            // 스페이스바 (원하는 경우만)
+            if (e.key === " ") {    // 또는 e.code === "Space"
+                e.preventDefault(); // 스페이스 입력 막음
+                로그인컨테이너_4.click();
+            }
+        });
+
+        객체생성(로그인컨테이너, `로그인컨테이너_3`, `버튼`, `테두리`, `여백`,);
+        객체생성(로그인컨테이너, `로그인컨테이너_4`, `버튼`, `테두리`, `여백`,);
+        로그인컨테이너_3.innerHTML = `회원가입`;
+        로그인컨테이너_4.innerHTML = `로그인`;
+
+        // 회원가입
+        로그인컨테이너_3.onclick = async () => {
+
+            const 아이디 = 로그인컨테이너_1.value;
+            const 비밀번호 = 로그인컨테이너_2.value;
+
+            const 응답 = await fetch("/brain", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    종류: "회원가입",
+                    아이디,
+                    비밀번호
+                })
+            });
+
+            const 결과 = await 응답.json();
+
+            if (결과.성공) {
+                알림("회원가입 성공");
+            } else {
+                알림(결과.메시지);
+            }
+        };
+
+
+        // 로그인
+        로그인컨테이너_4.onclick = async () => {
+
+            const 아이디 = 로그인컨테이너_1.value;
+            const 비밀번호 = 로그인컨테이너_2.value;
+
+            const 응답 = await fetch("/brain", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    종류: "로그인",
+                    아이디,
+                    비밀번호
+                })
+            });
+
+            const 결과 = await 응답.json();
+
+            if (결과.성공) {
+                window.유저 = 결과.유저;
+                알림("로그인 성공");
+
+                localStorage.setItem("brain_id", 아이디);
+                localStorage.setItem("brain_pw", 비밀번호);
+
+                시간표화면();
+            } else {
+                알림(결과.메시지);
+            }
+        };
+
+        객체생성(document.body, `시간표컨테이너`, `가로꽉`, `테두리`, `세로`, `여백`, `숨기기`);
+
+        //시간표화면함수
+        async function 시간표화면() {
+            try {
+                화면전환(시간표컨테이너);
+
+                시간표컨테이너.innerHTML = ``;
+                시간표컨테이너.style.width = `1000px`;
+
+                객체생성(시간표컨테이너, "시간표프리셋컨테이너", "", "", ``, ``);
+                for (let a in 유저.스탯.시간표) {
+                    객체생성(시간표프리셋컨테이너, `프리셋_${+a}`, "테두리", "버튼", `여백`, ``);
+                    window[`프리셋_${+a}`].innerHTML = `${+a}번시간표`;
+                    if (+a === 유저.스탯.선택시간표) {
+                        window[`프리셋_${+a}`].style.border = `1px solid ${색상맵["중파"]}`;
+
+                    }
+                    window[`프리셋_${+a}`].onclick = async function (e) {
+                        e.stopPropagation();
+
+                        const 응답 = await fetch("/brain", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                종류: "프리셋변경",
+                                유저id: 유저.id,
+                                프리셋: +a,
+                            })
+                        });
+
+                        const 결과 = await 응답.json();
+
+                        if (결과.성공) {
+                            유저 = 결과.유저;
+                            시간표화면();
+                            알림(`${a}번시간표로 변경`);
+                        } else {
+                            알림("삭제 실패");
+                        }
+                    };
+
+                }
+
+                객체생성(시간표컨테이너, `요일`, `밑줄`, `여백`, `양쪽`);
+                객체생성(요일, `구분`, `중간칸`, `여백`);
+                구분.innerHTML = `구　분`;
+                객체생성(요일, `월요일`, `중간칸`, `여백`);
+                월요일.innerHTML = `월요일`;
+
+                객체생성(요일, `화요일`, `중간칸`, `여백`);
+                화요일.innerHTML = `화요일`;
+
+                객체생성(요일, `수요일`, `중간칸`, `여백`);
+                수요일.innerHTML = `수요일`;
+
+                객체생성(요일, `목요일`, `중간칸`, `여백`);
+                목요일.innerHTML = `목요일`;
+
+                객체생성(요일, `금요일`, `중간칸`, `여백`);
+                금요일.innerHTML = `금요일`;
+
+                객체생성(요일, `토요일`, `중간칸`, `여백`);
+                토요일.innerHTML = `토요일`;
+                토요일.style.color = 색상맵["중빨"];
+
+                객체생성(요일, `일요일`, `중간칸`, `여백`);
+                일요일.innerHTML = `일요일`;
+                일요일.style.color = 색상맵["중빨"];
+
+                객체생성(요일, `증감`, `중간칸`, `여백`);
+                증감.innerHTML = `증　감`;
+
+                const now = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Seoul" }));
+
+                let 현재시 = now.getHours() % 12;
+                if (현재시 === 0) 현재시 = 12;
+                const 요일인덱스 = now.getDay(); // 0=일 1=월 ...
+
+                const 요일매핑 = {
+                    0: "일요일",
+                    1: "월요일",
+                    2: "화요일",
+                    3: "수요일",
+                    4: "목요일",
+                    5: "금요일",
+                    6: "토요일"
+                };
+
+                const 현재요일 = 요일매핑[요일인덱스];
+
+                const 요일목록 = [
+                    { key: "월요일", short: "월" },
+                    { key: "화요일", short: "화" },
+                    { key: "수요일", short: "수" },
+                    { key: "목요일", short: "목" },
+                    { key: "금요일", short: "금" },
+                    { key: "토요일", short: "토" },
+                    { key: "일요일", short: "일" }
+                ];
+
+                const 시간목록 = Object.keys(유저.스탯.시간표[유저.스탯.선택시간표])
+                    .map(Number)
+                    .sort((a, b) => a - b);
+
+                for (let a of 시간목록) {
+
+                    객체생성(시간표컨테이너, `${a}`, `밑줄`, `여백`, `양쪽`);
+
+                    객체생성(window[`${a}`], `${a}_시간`, `중간칸`, ``);
+                    let 표시시간 = ((Number(a) % 12) + 12) % 12;
+                    if (표시시간 === 0) 표시시간 = 12;
+
+                    window[`${a}_시간`].innerHTML = `${표시시간} 시`;
+
+                    for (let 요일 of 요일목록) {
+
+                        객체생성(window[`${a}`], `${a}_${요일.short}`, `중간칸`, `세로`,);
+
+                        if (
+                            Number(a) === 현재시 &&
+                            요일.key === 현재요일
+                        ) {
+                            window[`${a}_${요일.short}`].style.border = `1px solid ${색상맵["중파"]}`;
+                        }
+
+                        const 배열 = 유저.스탯.시간표[유저.스탯.선택시간표][a][요일.key];
+
+                        for (let i = 0; i < 배열.length; i++) {
+
+                            // 🔹 이름 박스 (레이아웃용)
+                            객체생성(
+                                window[`${a}_${요일.short}`],
+                                `${a}_${요일.short}_${i}`,
+                                ``,
+                                `세로`
+                            );
+
+                            const 이름박스 = window[`${a}_${요일.short}_${i}`];
+
+                            // 🔹 실제 이름 객체
+                            객체생성(
+                                이름박스,
+                                `${a}_${요일.short}_${i}_이름`,
+                                `버튼`
+                            );
+
+                            const 이름객체 = window[`${a}_${요일.short}_${i}_이름`];
+                            이름객체.innerHTML = 배열[i];
+
+                            // 🔥 여기다가 삭제 이벤트 연결
+                            이름객체.onclick = async function (e) {
+                                e.stopPropagation();
+
+                                const 확인 = await 팝업사용("삭제하시겠습니까?");
+                                if (!확인) return;
+
+                                const 응답 = await fetch("/brain", {
+                                    method: "POST",
+                                    headers: { "Content-Type": "application/json" },
+                                    body: JSON.stringify({
+                                        종류: "시간표삭제",
+                                        유저id: 유저.id,
+                                        시간: a,
+                                        요일: 요일.key,
+                                        index: i
+                                    })
+                                });
+
+                                const 결과 = await 응답.json();
+
+                                if (결과.성공) {
+                                    유저 = 결과.유저;
+                                    시간표화면();
+                                } else {
+                                    알림("삭제 실패");
+                                }
+                            };
+                        }
+
+                        인풋객체생성(
+                            window[`${a}_${요일.short}`],
+                            `${a}_${요일.short}_인풋`,
+                            `중간칸`,
+                            ``
+                        );
+                        window[`${a}_${요일.short}_인풋`].style.width = `60px`;
+
+                        const 입력칸 = window[`${a}_${요일.short}_인풋`];
+
+                        입력칸.addEventListener("keydown", async function (e) {
+
+                            if (e.key === "Enter" && 입력칸.value.trim() !== "") {
+
+                                window.포커스정보 = {
+                                    시간: a,
+                                    요일: 요일.short
+                                };
+
+                                const 값 = 입력칸.value.trim();
+
+                                const 응답 = await fetch("/brain", {
+                                    method: "POST",
+                                    headers: { "Content-Type": "application/json" },
+                                    body: JSON.stringify({
+                                        종류: "시간표추가",
+                                        유저id: 유저.id,
+                                        시간: a,
+                                        요일: 요일.key,
+                                        값: 값
+                                    })
+                                });
+
+                                const 결과 = await 응답.json();
+
+                                if (결과.성공) {
+                                    입력칸.value = "";
+                                    유저 = 결과.유저;   // 🔥 최신 유저로 갱신
+                                    시간표화면();
+                                } else {
+                                    알림("저장 실패");
+                                }
+                            }
+                        });
+                    }
+
+                    객체생성(window[`${a}`], `${a}_증감`, `중간칸`, `세로`);
+                    객체생성(window[`${a}_증감`], `${a}_증감_상`, ``, `버튼`, `여백`,);
+                    window[`${a}_증감_상`].innerHTML = `+`;
+
+                    window[`${a}_증감_상`].onclick = async () => {
+
+                        const 응답 = await fetch("/brain", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                종류: "시간행추가",
+                                유저id: 유저.id,
+                                기준시간: a,
+                                방향: "상"
+                            })
+                        });
+
+                        const 결과 = await 응답.json();
+
+                        if (결과.성공) {
+                            유저 = 결과.유저;
+                            시간표화면();
+                            알림(`${a - 1} 시 행이 추가되었습니다`);
+                        } else {
+                            알림(결과.메시지 || "실패");
+                        }
+                    };
+
+                    객체생성(window[`${a}_증감`], `${a}_증감_삭제`, ``, `버튼`, `여백`,);
+                    window[`${a}_증감_삭제`].innerHTML = `행삭제`;
+
+                    window[`${a}_증감_삭제`].onclick = async (e) => {
+                        e.stopPropagation();
+
+                        const 현재시간목록 = Object.keys(
+                            유저.스탯.시간표[유저.스탯.선택시간표]
+                        );
+
+                        if (현재시간목록.length <= 1) {
+                            알림("최소 1개 행은 유지해야 합니다");
+                            return;
+                        }
+
+                        const 확인 = await 팝업사용("이 행을 삭제하시겠습니까?");
+                        if (!확인) return;
+
+                        const 응답 = await fetch("/brain", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                종류: "시간행삭제",
+                                유저id: 유저.id,
+                                시간: a
+                            })
+                        });
+
+                        const 결과 = await 응답.json();
+
+                        if (결과.성공) {
+                            유저 = 결과.유저;
+                            시간표화면();
+                            알림(`${a} 시 행이 삭제되었습니다`);
+                        } else {
+                            알림(결과.메시지 || "삭제 실패");
+                        }
+                    };
+
+                    객체생성(window[`${a}_증감`], `${a}_증감_하`, ``, `버튼`, `여백`,);
+                    window[`${a}_증감_하`].innerHTML = `+`;
+
+                    window[`${a}_증감_하`].onclick = async () => {
+
+                        const 응답 = await fetch("/brain", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                종류: "시간행추가",
+                                유저id: 유저.id,
+                                기준시간: a,
+                                방향: "하"
+                            })
+                        });
+
+                        const 결과 = await 응답.json();
+
+                        if (결과.성공) {
+                            유저 = 결과.유저;
+                            시간표화면();
+                            알림(`${a + 1} 시 행이 추가되었습니다`);
+                        } else {
+                            알림(결과.메시지 || "실패");
+                        }
+                    };
+
+                }
+
+                if (window.포커스정보) {
+
+                    const { 시간, 요일 } = window.포커스정보;
+
+                    const target = window[`${시간}_${요일}_인풋`];
+
+                    if (target) {
+                        setTimeout(() => {
+                            target.focus();
+                        }, 0);
+                    }
+
+                    window.포커스정보 = null;
+                }
+
+
+
+            } catch (error) {
+                알림(`error`);
+            } finally {
+            }
+        }
+
+        시간표.onclick = async () => {
+            try {
+                if (유저 && 시간표컨테이너.style.display === "none") {
+                    시간표화면();
+                }
+            } catch (error) {
+                알림(`error`);
+            } finally {
+            }
+        };
+
+        객체생성(document.body, `일정컨테이너`, `가로꽉`, `테두리`, `세로`, `여백`, `숨기기`);
+
+        // 전역 변수
+        window.현재달 = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Seoul" }));
+        window.선택날짜 = null;
+
+        // 일정화면
+        async function 일정화면() {
+
+            화면전환(일정컨테이너);
+            일정컨테이너.innerHTML = ``;
+            일정컨테이너.style.width = `900px`;
+
+            객체생성(일정컨테이너, "달력상단", "양쪽", "여백", "가로꽉");
+
+            객체생성(달력상단, "이전달", "버튼", "여백");
+            이전달.innerHTML = `◀`;
+
+            객체생성(달력상단, "달력중앙", "", "플렉스일");
+            달력중앙.style.alignItems = "center";   // 가로 중앙 정렬
+            달력중앙.style.justifyContent = "center";
+
+            객체생성(달력중앙, "달력제목", "여백", "진하게");
+            객체생성(달력중앙, "오늘버튼", "버튼", "테두리", "여백");
+            오늘버튼.innerHTML = `오늘`;
+            오늘버튼.onclick = () => {
+                현재달 = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Seoul" }));
+                일정화면();
+            };
+
+            객체생성(달력상단, "다음달", "버튼", "여백");
+            다음달.innerHTML = `▶`;
+
+            이전달.onclick = () => {
+                현재달.setMonth(현재달.getMonth() - 1);
+                일정화면();
+            };
+
+            다음달.onclick = () => {
+                현재달.setMonth(현재달.getMonth() + 1);
+                일정화면();
+            };
+
+            const 년 = 현재달.getFullYear();
+            const 월 = 현재달.getMonth();
+            달력제목.innerHTML = `${년}년 ${월 + 1}월`;
+
+            객체생성(일정컨테이너, "달력그리드", "세로", "가로꽉");
+            // 요일 헤더
+            객체생성(달력그리드, "요일헤더", "양쪽", "가로꽉");
+
+            const 요일목록 = ["일", "월", "화", "수", "목", "금", "토"];
+
+            for (let k = 0; k < 7; k++) {
+
+                객체생성(요일헤더, `요일_${k}`, "테두리", "여백");
+                const 요일칸 = window[`요일_${k}`];
+
+                요일칸.style.width = "120px";
+                요일칸.innerHTML = 요일목록[k];
+
+                if (k === 0) 요일칸.style.color = 색상맵["중빨"];
+                if (k === 6) 요일칸.style.color = 색상맵["중파"];
+            }
+
+            const 첫날 = new Date(년, 월, 1).getDay();
+            const 마지막날 = new Date(년, 월 + 1, 0).getDate();
+
+            let 줄;
+
+            let 날짜카운트 = 0;
+
+            for (let i = 0; i < 6; i++) {
+
+                객체생성(달력그리드, `주_${i}`, "양쪽", "가로꽉");
+                줄 = window[`주_${i}`];
+
+                for (let j = 0; j < 7; j++) {
+
+                    객체생성(줄, `칸_${i}_${j}`, "테두리", "세로", "여백");
+                    const 칸 = window[`칸_${i}_${j}`];
+                    칸.style.width = "120px";
+                    칸.style.height = "100px";
+                    칸.style.alignItems = "flex-start";
+
+                    if (i === 0 && j < 첫날) continue;
+                    if (날짜카운트 >= 마지막날) continue;
+
+                    날짜카운트++;
+
+                    const 날짜문자열 = `${년}-${String(월 + 1).padStart(2, "0")}-${String(날짜카운트).padStart(2, "0")}`;
+
+                    객체생성(칸, `날짜_${날짜문자열}`, "작게");
+                    window[`날짜_${날짜문자열}`].innerHTML = 날짜카운트;
+
+                    // 오늘 강조
+                    if (날짜문자열 === 오늘()) {
+                        칸.style.border = `2px solid ${색상맵["중파"]}`;
+                    }
+
+                    // 일정 요약 표시
+                    if (유저.스탯.일정 && 유저.스탯.일정[날짜문자열]) {
+
+                        const 목록 = 유저.스탯.일정[날짜문자열];
+
+                        객체생성(칸, `요약_${날짜문자열}`, "아주작게", "왼쪽");
+                        window[`요약_${날짜문자열}`].innerHTML =
+                            목록.slice(0, 2).join("<br>");
+                    }
+
+                    칸.onclick = () => {
+                        선택날짜 = 날짜문자열;
+                        상세일정화면();
+                    };
+                }
+            }
+        }
+        async function 상세일정화면() {
+
+            일정컨테이너.innerHTML = ``;
+
+            객체생성(일정컨테이너, "상세상단", "양쪽", "여백", "가로꽉");
+
+            객체생성(상세상단, "뒤로", "버튼", "여백");
+            뒤로.innerHTML = `◀ 달력`;
+
+            객체생성(상세상단, "상세제목", "여백");
+            상세제목.innerHTML = 선택날짜;
+
+            뒤로.onclick = () => {
+                일정화면();
+            };
+
+            객체생성(일정컨테이너, "일정목록", "세로", "가로꽉");
+
+            if (!유저.스탯.일정) 유저.스탯.일정 = {};
+            if (!유저.스탯.일정[선택날짜]) 유저.스탯.일정[선택날짜] = [];
+
+            const 목록 = 유저.스탯.일정[선택날짜];
+
+            목록.forEach((항목, index) => {
+
+                객체생성(일정목록, `일정_${index}`, "버튼", "테두리", "여백", "가로꽉");
+                window[`일정_${index}`].innerHTML = 항목;
+
+                window[`일정_${index}`].onclick = async (e) => {
+                    e.stopPropagation();
+                    const 확인 = await 팝업사용("삭제하시겠습니까?");
+                    if (!확인) return;
+
+                    목록.splice(index, 1);
+
+                    await fetch("/brain", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            종류: "일정저장",
+                            유저id: 유저.id,
+                            일정: 유저.스탯.일정
+                        })
+                    });
+
+                    상세일정화면();
+                };
+            });
+
+            인풋객체생성(일정컨테이너, "일정인풋", "여백", "가로꽉");
+            일정인풋.placeholder = "일정 입력 후 Enter";
+
+            일정인풋.addEventListener("keydown", async function (e) {
+
+                if (e.key === "Enter" && 일정인풋.value.trim() !== "") {
+
+                    목록.push(일정인풋.value.trim());
+                    일정인풋.value = "";
+
+                    await fetch("/brain", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            종류: "일정저장",
+                            유저id: 유저.id,
+                            일정: 유저.스탯.일정
+                        })
+                    });
+
+                    상세일정화면();
+                }
+            });
+        }
+
+        일정.onclick = async () => {
+            try {
+                if (유저 && 일정컨테이너.style.display === "none") {
+                    일정화면();
+                }
+            } catch (error) {
+                알림(`error`);
+            } finally {
+            }
+        };
+
+        //화면전환함수
+        function 화면전환(화면이름) {
+            const 화면들 = [
+                로그인컨테이너,
+                시간표컨테이너,
+                일정컨테이너,
+            ];
+
+            for (let el of 화면들) {
+                el.style.display = "none";
+            }
+
+            화면이름.style.display = "flex";
+        }
+
+        // 클릭이벤트
+        document.addEventListener("click", async (e) => {
+            if (!팝업컨테이너.contains(e.target) && 팝업컨테이너.style.display === "flex") {
+                팝업취소.onclick();
+            }
+        });
+
+        //단축키설정
+        document.addEventListener("keydown", async function (e) {
+            자동플래그 = 0;
+            if (
+                document.activeElement &&
+                document.activeElement.tagName === "INPUT"
+            ) {
+                return;
+            }
+
+            if (팝업컨테이너.style.display === "flex") {
+                switch (e.key) {
+                    case "Enter":
+                        팝업확인.onclick();
+                        break;
+                    case " ":
+                        팝업확인.onclick();
+                        break;
+                }
+            }
+
+            if (유저) {
+                switch (e.key) {
+                    // case "q":
+                    //     if (유저.스탯.주인장) {
+                    //         계정삭제.onclick(e);
+                    //     }
+                    //     break;
+                    // case "w":
+                    //     로그아웃.onclick(e);
+                    //     break;
+                    // case "e":
+                    //     if (패치노트컨테이너.style.display === "none") {
+                    //         패치노트.onclick();
+                    //     }
+                    //     break;
+
+                }
+            }
+        });
+
+
+
+
+        // ✅ 자동 로그인 함수
+        async function 자동로그인() {
+
+            const 저장아이디 = localStorage.getItem("brain_id");
+            const 저장비번 = localStorage.getItem("brain_pw");
+
+            if (!저장아이디 || !저장비번) return;
+
+            const 응답 = await fetch("/brain", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    종류: "로그인",
+                    아이디: 저장아이디,
+                    비밀번호: 저장비번
+                })
+            });
+
+            const 결과 = await 응답.json();
+
+            if (결과.성공) {
+                window.유저 = 결과.유저;
+                시간표화면();
+                알림(`자동로그인되었습니다`);
+            } else {
+                // 실패하면 저장정보 삭제
+                localStorage.removeItem("brain_id");
+                localStorage.removeItem("brain_pw");
+            }
+        }
+
+
+        // 페이지 로드시 자동로그인 실행
+        window.addEventListener("load", () => {
+            자동로그인();
+        });
+
+
+
+        //화살표 ➡
+        //곱하기 ×
+        //공백 　
+
+
+
+
+
+
+    </script>
+
+</body>
+
+</html>
